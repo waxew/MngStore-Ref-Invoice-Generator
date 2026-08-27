@@ -6,15 +6,15 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 /**
- * Local SQLite database used by the reference app.
+ * دیتابیس محلی برنامه مرجع مدیریت فاکتور.
  *
- * The schema intentionally mirrors the useful part of the original reference project:
- * customers, catalogue items, invoice headers and invoice line items. No network is used.
+ * همه اطلاعات فقط روی خود دستگاه ذخیره می‌شوند و هیچ ارتباط شبکه‌ای وجود ندارد.
+ * ساختار اصلی شامل مشتری‌ها، کالا/خدمات، فاکتورها و ردیف‌های هر فاکتور است.
  */
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
-        // Customer master data.
+        // جدول اطلاعات پایه مشتری‌ها.
         db.execSQL(
             """CREATE TABLE customers(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -23,7 +23,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             )""".trimIndent()
         )
 
-        // Product/service catalogue. Price is stored as an integer amount to avoid floating point errors.
+        // جدول کالاها و خدمات؛ مبلغ به‌صورت عدد صحیح ذخیره می‌شود تا خطای اعشاری ایجاد نشود.
         db.execSQL(
             """CREATE TABLE items(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,7 +32,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             )""".trimIndent()
         )
 
-        // Invoice header stores customer snapshot, total and creation time.
+        // سربرگ فاکتور؛ نام مشتری و مبلغ کل و زمان ثبت را نگهداری می‌کند.
         db.execSQL(
             """CREATE TABLE invoices(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -43,7 +43,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             )""".trimIndent()
         )
 
-        // Each selected product is preserved as an individual invoice line.
+        // هر کالا/خدمت انتخاب‌شده به‌صورت یک ردیف مستقل داخل فاکتور ذخیره می‌شود.
         db.execSQL(
             """CREATE TABLE invoice_items(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -59,18 +59,29 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         seedDemoData(db)
     }
 
+    /**
+     * مهاجرت نسخه ۱ به ۲ بدون پاک شدن اطلاعات کاربر.
+     * فقط داده‌های نمونه انگلیسی که خود برنامه در نسخه قبلی ساخته بود فارسی می‌شوند.
+     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Version 1 has no migrations yet. Future versions should migrate without deleting user data.
+        if (oldVersion < 2) {
+            db.execSQL("UPDATE customers SET name='شرکت نمونه پارس', phone='۰۹۱۲۱۲۳۴۵۶۷' WHERE name='Acme Corporation'")
+            db.execSQL("UPDATE customers SET name='مشتری نمونه', phone='۰۹۱۲۷۶۵۴۳۲۱' WHERE name='Sample Customer'")
+            db.execSQL("UPDATE items SET name='طراحی وب‌سایت' WHERE name='Web Development'")
+            db.execSQL("UPDATE items SET name='طراحی اپلیکیشن موبایل' WHERE name='Mobile App'")
+            db.execSQL("UPDATE items SET name='مشاوره' WHERE name='Consulting'")
+            db.execSQL("UPDATE items SET name='پشتیبانی' WHERE name='Support Package'")
+        }
     }
 
-    /** Adds two customers and several catalogue items so the installed APK is immediately explorable. */
+    /** داده‌های نمونه فارسی برای اولین اجرای برنامه. */
     private fun seedDemoData(db: SQLiteDatabase) {
-        insertCustomer(db, "Acme Corporation", "+1 555 0100")
-        insertCustomer(db, "Sample Customer", "+1 555 0124")
-        insertItem(db, "Web Development", 1_250_000)
-        insertItem(db, "Mobile App", 2_700_000)
-        insertItem(db, "Consulting", 350_000)
-        insertItem(db, "Support Package", 180_000)
+        insertCustomer(db, "شرکت نمونه پارس", "۰۹۱۲۱۲۳۴۵۶۷")
+        insertCustomer(db, "مشتری نمونه", "۰۹۱۲۷۶۵۴۳۲۱")
+        insertItem(db, "طراحی وب‌سایت", 1_250_000)
+        insertItem(db, "طراحی اپلیکیشن موبایل", 2_700_000)
+        insertItem(db, "مشاوره", 350_000)
+        insertItem(db, "پشتیبانی", 180_000)
     }
 
     private fun insertCustomer(db: SQLiteDatabase, name: String, phone: String) {
@@ -125,7 +136,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         return result
     }
 
-    /** Saves one invoice and all its line items atomically. */
+    /** ذخیره فاکتور و همه ردیف‌های آن به‌صورت یک تراکنش اتمیک. */
     fun saveInvoice(customer: Customer, lines: List<CartLine>): Long {
         val db = writableDatabase
         db.beginTransaction()
@@ -206,7 +217,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
 
     companion object {
         private const val DB_NAME = "invoice_reference.db"
-        private const val DB_VERSION = 1
+        private const val DB_VERSION = 2
     }
 }
 
