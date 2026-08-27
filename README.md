@@ -36,6 +36,8 @@ This is safer than storing a comma-separated product list in a single factor rec
 
 GitHub Actions builds an artifact named `MngStore-Ref-Invoice-Generator-v1.0.apk` from the `release` variant. It uses the Android debug signing key only so the reference APK can be installed for evaluation; it is not a production Play Store signing configuration.
 
+Build automation is enabled on the `main` branch.
+
 ## Build locally
 
 Requirements: JDK 17, Android SDK 35 and Gradle 8.7.
