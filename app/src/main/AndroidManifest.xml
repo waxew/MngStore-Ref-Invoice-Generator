@@ -1,13 +1,14 @@
-<!-- Application manifest for the fully offline invoice reference app. -->
+<!-- مانیفست برنامه مرجع مدیریت فاکتور؛ برنامه کاملاً آفلاین است و از رابط راست‌به‌چپ پشتیبانی می‌کند. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:allowBackup="true"
-        android:label="Invoice Generator Ref"
+        android:label="مدیریت فاکتور"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:screenOrientation="unspecified">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
