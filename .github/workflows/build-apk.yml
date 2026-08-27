@@ -1,8 +1,10 @@
-# Builds an installable preview APK on every main-branch change and on manual dispatch.
+# Builds an installable preview APK on pushes, pull requests and manual dispatch.
 name: Build Reference APK
 
 on:
   push:
+    branches: [ main ]
+  pull_request:
     branches: [ main ]
   workflow_dispatch:
 
